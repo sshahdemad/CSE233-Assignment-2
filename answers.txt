@@ -1,62 +1,83 @@
-Assignment 2 answers
+# Assignment 2 Answers
 
-Exercise 1 (Exercise1.c)
-This program uses fork() to make a new process. After fork there are two
-processes, the parent and the child, and both run the rest of the code.
-fork() gives 0 to the child, so the child prints "This is the child process".
-The parent gets the child's PID (a number bigger than 0) so it prints
-"This is the parent process". If fork fails it gives a negative number and
-the program prints "Fork failed". getpid() just gets the PID of the process
-that is running. Both run at the same time so the order of the output can change.
-I compiled it with gcc Exercise1.c -o Exercise1 and ran it with ./Exercise1
+### Exercise 1 (Exercise1.c)
 
-Exercise 2 (Exercise2.sh)
-sleep 300 & starts the sleep command for 300 seconds. The & means run it in
-the background, so the terminal is free and I can write other commands.
-jobs shows the background jobs, and it showed me sleep 300 is Running.
+This program uses fork() to create a new process. After the fork() call there are two processes (the parent and the child) and both continue to run the code.
 
-Exercise 3 (Exercise3.sh)
-ps aux shows all the running processes, and grep sleep keeps only the lines
-that have the word sleep. From there I take the PID of the sleep process.
-kill PID stops that process. Then I ran ps aux | grep sleep again and the
-sleep process was gone, only the grep line stayed.
+fork() returns 0 to the child so it prints "This is the child process". The parent gets the child's PID (a number greater than 0) so it prints "This is the parent process".
 
-Exercise 4 (Exercise4.sh)
-kill -STOP PID pauses the process, it is still there but it does not run.
-kill -CONT PID makes it continue to run again.
+If fork() fails it returns a negative number and the program will then print "Fork failed".
 
-Exercise 5 (Exercise5_file1.c and Exercise5_file2.c)
-file1 has the hello() function that prints "Hello from file1!". file2 has
-main() and it calls hello(), but file2 only knows that hello exists, the
-real code is in file1. I compiled both together:
+getpid() returns the PID of the process that is running. Both processes are running at the same time so the order of the output can vary.
+
+I built it with gcc Exercise1.c -o Exercise1 and then ran it with ./Exercise1.
+
+### Exercise 2 (Exercise2.sh)
+
+sleep 300 &  - starts a sleep for 300 seconds in the background. The & means I can use the terminal whilst it's running.
+
+I used `jobs` to check the background jobs and it showed that 'sleep 300' was Running.
+
+### Exercise 3 (Exercise3.sh)
+
+ps aux shows the running processes and grep sleep will search for the sleep process.
+
+I took its PID and used `kill PID` to kill it off. Then I ran `ps aux | grep sleep' again and the sleep process was gone, just the grep line remained.
+
+### Exercise 4 (Exercise4.sh)
+
+kill -STOP PID pauses the process. It's still there, it's just not running.
+
+`kill -CONT PID` will cause it to continue running again.
+
+### Exercise 5 (Exercise5_file1.c and Exercise5_file2.c)
+
+file1 has the hello() function which prints "Hello from file1!" file2 has main() and calls hello().
+
+I compiled both files using:
+
+```bash
 gcc Exercise5_file1.c Exercise5_file2.c -o output_program
-and ./output_program printed Hello from file1!
+```
 
-What is the job of the Linker?
-Every .c file is compiled alone into an object file. The linker takes these
-object files and the libraries (like the one that has printf) and joins them
-into one executable file. Its main job is to connect each function call to
-the place where the function is really written. In my example it connects
-the hello() call in file2 to the hello() code in file1. If it can't find
-the function you get an "undefined reference" error.
+When I ran ./output_program it just printed "Hello from file1!"
 
-Exercise 6 (Exercise6.c)
-This is a simple program that prints "This is a simple program."
-I compiled it with gcc Exercise6.c -o simple_program and ran it. Then I
-used ldd simple_program to see the shared libraries it needs. It showed
-linux-vdso.so.1, libc.so.6 and ld-linux-x86-64.so.2.
+**What is the job of the Linker?**
 
-What is the job of the Loader?
-The loader is the part of the operating system that runs the program when I
-start it. It reads the executable file from the disk and puts it in memory.
-It also loads the shared libraries that the program needs, like libc.so.6,
-and prepares the memory for the program. After that it starts the program
-from its first instruction.
+Each C file is compiled into an object file. The linker then takes those and links them together into a single executable. In my example it would link the call to hello() in file2 with the hello() function in file1.
 
-Makefile
-My Makefile has one target called all and it has three gcc commands:
+If it can't find the function then I get an "undefined reference" error.
+
+### Exercise 6 (Exercise6.c)
+
+This program prints "This is a simple program."
+
+I built it with gcc Exercise6.c -o simple_program and ran it. Then I used ldd simple_program to see what shared libraries it required.
+
+The output showed:
+
+- `linux-vdso.so.1`
+- `libc.so.6`
+- `ld-linux-x86-64.so.2`
+
+**What is the job of the Loader?**
+
+The loader reads the executable and loads it into memory, loads in the shared libraries that the program needs and then runs the program.
+
+### Makefile
+
+My Makefile has one target called `all` and three gcc commands:
+
+```bash
 gcc Exercise1.c -o process_creation
 gcc Exercise5_file1.c Exercise5_file2.c -o output_program
 gcc Exercise6.c -o simple_program
-I write make to compile all of them, then I run ./process_creation,
-./output_program and ./simple_program.
+```
+
+I use `make` to compile all the programs, then run:
+
+```bash
+./process_creation
+./output_program
+./simple_program
+```
