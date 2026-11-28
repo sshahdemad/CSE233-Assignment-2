@@ -1,0 +1,62 @@
+Assignment 2 answers
+
+Exercise 1 (Exercise1.c)
+This program uses fork() to make a new process. After fork there are two
+processes, the parent and the child, and both run the rest of the code.
+fork() gives 0 to the child, so the child prints "This is the child process".
+The parent gets the child's PID (a number bigger than 0) so it prints
+"This is the parent process". If fork fails it gives a negative number and
+the program prints "Fork failed". getpid() just gets the PID of the process
+that is running. Both run at the same time so the order of the output can change.
+I compiled it with gcc Exercise1.c -o Exercise1 and ran it with ./Exercise1
+
+Exercise 2 (Exercise2.sh)
+sleep 300 & starts the sleep command for 300 seconds. The & means run it in
+the background, so the terminal is free and I can write other commands.
+jobs shows the background jobs, and it showed me sleep 300 is Running.
+
+Exercise 3 (Exercise3.sh)
+ps aux shows all the running processes, and grep sleep keeps only the lines
+that have the word sleep. From there I take the PID of the sleep process.
+kill PID stops that process. Then I ran ps aux | grep sleep again and the
+sleep process was gone, only the grep line stayed.
+
+Exercise 4 (Exercise4.sh)
+kill -STOP PID pauses the process, it is still there but it does not run.
+kill -CONT PID makes it continue to run again.
+
+Exercise 5 (Exercise5_file1.c and Exercise5_file2.c)
+file1 has the hello() function that prints "Hello from file1!". file2 has
+main() and it calls hello(), but file2 only knows that hello exists, the
+real code is in file1. I compiled both together:
+gcc Exercise5_file1.c Exercise5_file2.c -o output_program
+and ./output_program printed Hello from file1!
+
+What is the job of the Linker?
+Every .c file is compiled alone into an object file. The linker takes these
+object files and the libraries (like the one that has printf) and joins them
+into one executable file. Its main job is to connect each function call to
+the place where the function is really written. In my example it connects
+the hello() call in file2 to the hello() code in file1. If it can't find
+the function you get an "undefined reference" error.
+
+Exercise 6 (Exercise6.c)
+This is a simple program that prints "This is a simple program."
+I compiled it with gcc Exercise6.c -o simple_program and ran it. Then I
+used ldd simple_program to see the shared libraries it needs. It showed
+linux-vdso.so.1, libc.so.6 and ld-linux-x86-64.so.2.
+
+What is the job of the Loader?
+The loader is the part of the operating system that runs the program when I
+start it. It reads the executable file from the disk and puts it in memory.
+It also loads the shared libraries that the program needs, like libc.so.6,
+and prepares the memory for the program. After that it starts the program
+from its first instruction.
+
+Makefile
+My Makefile has one target called all and it has three gcc commands:
+gcc Exercise1.c -o process_creation
+gcc Exercise5_file1.c Exercise5_file2.c -o output_program
+gcc Exercise6.c -o simple_program
+I write make to compile all of them, then I run ./process_creation,
+./output_program and ./simple_program.
