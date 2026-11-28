@@ -1,1 +1,62 @@
-  # Assignment 2 Answers### Exercise 1 (Exercise1.c)This program uses fork() to create a new process. After the fork() call there are two processes (the parent and the child) and both continue to run the code.fork() returns 0 to the child so it gets to the print statement "This is the child process". While, the parent receives the child's PID (a number greater than 0) and thus the print statement reads "This is the parent process".If fork() fails it returns a negative number and the error message "Fork failed" is printed out.getpid() returns the PID of the respective process. As they are running at same time their outputs will be printed in any order.I built it with gcc Exercise1.c -o Exercise1 and then ran it with ./Exercise1.### Exercise 2 (Exercise2.sh)sleep 300 & - starts a sleep for 300 seconds in the background. With the & symbol after sleep, it is possible that one will do other terminal related tasks while this is going on.I used `jobs` to check the background jobs and it showed that 'sleep 300' was Running.### Exercise 3 (Exercise3.sh)ps aux shows the running processes and grep sleep identifies the sleep process.After that, I took sleep's PID and ran `kill PID` which terminated sleep process. Then I ran `ps aux | grep sleep' again and the sleep process was gone, just the grep line remained.### Exercise 4 (Exercise4.sh) `kill -STOP PID` suspends but doesn't kill a process. It's still there, it's just not running.`kill -CONT PID` will cause it to continue running again.### Exercise 5 (Exercise5_file1.c and Exercise5_file2.c)file1 contains the function hello() that outputs "Hello from file1!" file2 has the main() function which is the entry of the program that will call hello().I compiled both files using:```bashgcc Exercise5_file1.c Exercise5_file2.c -o output_program```I executed ./output_program and I saw that it just gave me "Hello from file1!"**What is the job of the Linker?**Each C file is compiled into an object file. The linker combines various compiled object files into a single executable. In an instance where a program in file2 calls a function hello(), the linker will connect such a program in file2 with the function in file1 through such function hello(). If the function is not found, an "undefined reference" will be the message.### Exercise 6 (Exercise6.c)A sample program that merely states: "This is a simple program."I built it with gcc Exercise6.c -o simple_program and ran it. Then I used ldd simple_program to find what shared libraries my program needed.The shared libraries listed in the output are:- `linux-vdso.so.1`- `libc.so.6`- `ld-linux-x86-64.so.2`**Role of the Loader**Loader reads the executable, loads the program into main memory, loads any of the required shared libraries and then runs the program.### MakefileMy Makefile is a very simple one, with a single target 'all' followed by three compiler commands:```bashgcc Exercise1.c -o process_creationgcc Exercise5_file1.c Exercise5_file2.c -o output_programgcc Exercise6.c -o simple_program```I use `make` to compile all the programs, then run:```bash./process_creation./output_program./simple_program```  
+Assignment 2 answers
+
+Exercise 1 (Exercise1.c)
+This program uses fork() to make a new process. After fork there are two
+processes, the parent and the child, and both run the rest of the code.
+fork() gives 0 to the child, so the child prints "This is the child process".
+The parent gets the child's PID (a number bigger than 0) so it prints
+"This is the parent process". If fork fails it gives a negative number and
+the program prints "Fork failed". getpid() just gets the PID of the process
+that is running. Both run at the same time so the order of the output can change.
+I compiled it with gcc Exercise1.c -o Exercise1 and ran it with ./Exercise1
+
+Exercise 2 (Exercise2.sh)
+sleep 300 & starts the sleep command for 300 seconds. The & means run it in
+the background, so the terminal is free and I can write other commands.
+jobs shows the background jobs, and it showed me sleep 300 is Running.
+
+Exercise 3 (Exercise3.sh)
+ps aux shows all the running processes, and grep sleep keeps only the lines
+that have the word sleep. From there I take the PID of the sleep process.
+kill PID stops that process. Then I ran ps aux | grep sleep again and the
+sleep process was gone, only the grep line stayed.
+
+Exercise 4 (Exercise4.sh)
+kill -STOP PID pauses the process, it is still there but it does not run.
+kill -CONT PID makes it continue to run again.
+
+Exercise 5 (Exercise5_file1.c and Exercise5_file2.c)
+file1 has the hello() function that prints "Hello from file1!". file2 has
+main() and it calls hello(), but file2 only knows that hello exists, the
+real code is in file1. I compiled both together:
+gcc Exercise5_file1.c Exercise5_file2.c -o output_program
+and ./output_program printed Hello from file1!
+
+What is the job of the Linker?
+Every .c file is compiled alone into an object file. The linker takes these
+object files and the libraries (like the one that has printf) and joins them
+into one executable file. Its main job is to connect each function call to
+the place where the function is really written. In my example it connects
+the hello() call in file2 to the hello() code in file1. If it can't find
+the function you get an "undefined reference" error.
+
+Exercise 6 (Exercise6.c)
+This is a simple program that prints "This is a simple program."
+I compiled it with gcc Exercise6.c -o simple_program and ran it. Then I
+used ldd simple_program to see the shared libraries it needs. It showed
+linux-vdso.so.1, libc.so.6 and ld-linux-x86-64.so.2.
+
+What is the job of the Loader?
+The loader is the part of the operating system that runs the program when I
+start it. It reads the executable file from the disk and puts it in memory.
+It also loads the shared libraries that the program needs, like libc.so.6,
+and prepares the memory for the program. After that it starts the program
+from its first instruction.
+
+Makefile
+My Makefile has one target called all and it has three gcc commands:
+gcc Exercise1.c -o process_creation
+gcc Exercise5_file1.c Exercise5_file2.c -o output_program
+gcc Exercise6.c -o simple_program
+I write make to compile all of them, then I run ./process_creation,
+./output_program and ./simple_program.
